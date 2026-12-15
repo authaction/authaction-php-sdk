@@ -23,6 +23,7 @@
     },
     "suggest": {
         "illuminate/http": "Required for Laravel middleware support",
+        "illuminate/console": "Required for php artisan authaction:mcp-export",
         "psr/http-server-middleware": "Required for PSR-15 middleware support"
     },
     "autoload": {
@@ -30,6 +31,11 @@
     },
     "autoload-dev": {
         "psr-4": { "AuthAction\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["AuthAction\\HostedMcp\\LaravelServiceProvider"]
+        }
     },
     "minimum-stability": "stable"
 }
