@@ -46,14 +46,17 @@ final class PlainController
 
 final class FrameworkToolsTest extends TestCase
 {
-    private static function router(): Router
+    private function router(): Router
     {
+        if (!class_exists(Router::class)) {
+            $this->markTestSkipped('illuminate/routing is not installed (CI installs it on PHP 8.2 and later)');
+        }
         return new Router(new Dispatcher(), new Container());
     }
 
     public function testLaravelControllersAndClosures(): void
     {
-        $r = self::router();
+        $r = $this->router();
         $r->prefix('v1')->group(function (Router $r) {
             $r->get('orders/{id}', [OrderController::class, 'show']);
             $r->post('orders', [OrderController::class, 'store']);
@@ -71,15 +74,15 @@ final class FrameworkToolsTest extends TestCase
 
     public function testLaravelRefusals(): void
     {
-        $optional = self::router();
+        $optional = $this->router();
         $optional->get('orders/{id?}', [OrderController::class, 'show']);
         $this->assertRefused(fn () => LaravelTools::collect($optional), 'optional');
 
-        $closure = self::router();
+        $closure = $this->router();
         $closure->get('x', #[HostedMcpTool] fn () => '');
         $this->assertRefused(fn () => LaravelTools::collect($closure), 'closure');
 
-        $several = self::router();
+        $several = $this->router();
         $several->match(['GET', 'POST'], 'x', [OrderController::class, 'show']);
         $this->assertRefused(fn () => LaravelTools::collect($several), 'pass method');
     }
